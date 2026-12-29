@@ -8,17 +8,17 @@ terraform {
 }
 
 provider "azurerm" {
-    features {}
+  features {}
 }
 
 provider "azurerm" {
-    alias = "Connectivity"
-    features {}
-    subscription_id = var.connectivity_subscription_id
+  alias = "Connectivity"
+  features {}
+  subscription_id = var.connectivity_subscription_id
 }
 
 provider "azurerm" {
-    alias = "Security"
-    features {}
-    subscription_id = var.security_subscription_id
+  alias = "Security"
+  features {}
+  subscription_id = var.security_subscription_id
 }

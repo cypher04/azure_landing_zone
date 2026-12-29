@@ -13,11 +13,11 @@ resource "random_string" "random" {
 
 // location restriction policy
 resource "azurerm_policy_definition" "location_restriction_policy" {
-  name         = "location-restriction-policy"
-  policy_type  = "Custom"
-  mode         = "All"
-  display_name = "Location Restriction Policy"
-  description  = "This policy restricts the allowed locations for resources."
+  name                = "location-restriction-policy"
+  policy_type         = "Custom"
+  mode                = "All"
+  display_name        = "Location Restriction Policy"
+  description         = "This policy restricts the allowed locations for resources."
   management_group_id = var.management_group_ids["landing_zone"]
 
   policy_rule = <<POLICY_RULE
@@ -40,11 +40,11 @@ POLICY_RULE
 
 // HTTPS Storage policy
 resource "azurerm_policy_definition" "https_storage_policy" {
-  name         = "https-storage-policy"
-  policy_type  = "Custom"
-  mode         = "All"
-  display_name = "HTTPS Storage Policy"
-  description  = "This policy enforces HTTPS for storage accounts."
+  name                = "https-storage-policy"
+  policy_type         = "Custom"
+  mode                = "All"
+  display_name        = "HTTPS Storage Policy"
+  description         = "This policy enforces HTTPS for storage accounts."
   management_group_id = var.management_group_ids["landing_zone"]
 
 
@@ -184,7 +184,7 @@ resource "azurerm_subscription_policy_assignment" "location_restriction_assignme
 #   resource_group_id  = var.landing_zone_rg_id
 #   policy_definition_id = azurerm_policy_definition.vm_size_restriction_policy.id
 # }
-  
+
 
 
 // assign the NSG restriction policy to landing Subscription
@@ -199,9 +199,9 @@ resource "azurerm_firewall_policy" "firewall_policy" {
 }
 
 resource "azurerm_firewall_policy_rule_collection_group" "firewall_policy_rule_collection_group" {
-  name                = "firewall-policy-rule-collection-group"
-  firewall_policy_id  = azurerm_firewall_policy.firewall_policy.id
-  priority            = 100
+  name               = "firewall-policy-rule-collection-group"
+  firewall_policy_id = azurerm_firewall_policy.firewall_policy.id
+  priority           = 100
 
   application_rule_collection {
     name     = "app_rule_collection1"
@@ -236,16 +236,16 @@ resource "azurerm_firewall_policy_rule_collection_group" "firewall_policy_rule_c
   }
 
   network_rule_collection {
-    name = "Allow-production_spoke"
+    name     = "Allow-production_spoke"
     priority = 300
-    action = "Allow"
+    action   = "Allow"
 
     rule {
-      name = "Allow-production_spoke_rule1"
-      protocols = ["TCP"]
-      source_addresses = ["10.1.0.0/16", "10.2.0.0/16", "10.3.0.0/16", "10.4.0.0/16"]
+      name                  = "Allow-production_spoke_rule1"
+      protocols             = ["TCP"]
+      source_addresses      = ["10.1.0.0/16", "10.2.0.0/16", "10.3.0.0/16", "10.4.0.0/16"]
       destination_addresses = ["*"]
-      destination_ports = ["80", "443"]
+      destination_ports     = ["80", "443"]
     }
   }
 
@@ -277,7 +277,7 @@ resource "azurerm_policy_set_definition" "policy_initiative" {
   policy_definition_reference {
     policy_definition_id = azurerm_policy_definition.location_restriction_policy.id
   }
- policy_definition_reference {
+  policy_definition_reference {
     policy_definition_id = azurerm_policy_definition.https_storage_policy.id
   }
 }
