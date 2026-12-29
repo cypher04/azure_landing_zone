@@ -8,7 +8,7 @@ resource "azurerm_network_interface" "vm_nic" {
     subnet_id                     = var.subnet_ids["Shared_services"]
     private_ip_address_allocation = "Dynamic"
   }
-  
+
 }
 
 resource "azurerm_windows_virtual_machine" "vm" {

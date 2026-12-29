@@ -6,12 +6,12 @@ resource "azurerm_storage_account" "DiagnosticsStorageAccount" {
   location                 = var.location
   account_tier             = "Standard"
   account_replication_type = "LRS"
-  
+
 }
 
 resource "azurerm_storage_container" "DiagnosticsStorageContainer" {
   name                  = "diagnostics${random_string.random.result}"
-  storage_account_id  = azurerm_storage_account.DiagnosticsStorageAccount.id
+  storage_account_id    = azurerm_storage_account.DiagnosticsStorageAccount.id
   container_access_type = "private"
 }
 
@@ -20,6 +20,7 @@ resource "random_string" "random" {
   length  = 4
   special = false
   lower   = true
+  upper   = false
 }
 
 // Logs Storage Account
@@ -30,12 +31,12 @@ resource "azurerm_storage_account" "LogsStorageAccount" {
   location                 = var.location
   account_tier             = "Standard"
   account_replication_type = "LRS"
-  
+
 }
 
 resource "azurerm_storage_container" "LogsStorageContainer" {
   name                  = "logs${random_string.random.result}"
-  storage_account_id  = azurerm_storage_account.LogsStorageAccount.id
+  storage_account_id    = azurerm_storage_account.LogsStorageAccount.id
   container_access_type = "private"
 }
 

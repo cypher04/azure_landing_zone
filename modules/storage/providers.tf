@@ -8,7 +8,7 @@ terraform {
 }
 
 provider "azurerm" {
-  alias   = "Security"
+  alias = "Security"
   features {}
   subscription_id = var.security_subscription_id
 
