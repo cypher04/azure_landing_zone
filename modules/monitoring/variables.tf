@@ -62,4 +62,5 @@ variable "connectivity_subscription_id" {
 variable "vm_id" {
   description = "The ID of the virtual machine to monitor."
   type        = string
+  default     = null
 }

@@ -4,7 +4,7 @@ resource "azurerm_log_analytics_workspace" "LogAnalyticsWorkspace" {
   resource_group_name = var.security_resource_group_name
   sku                 = "PerGB2018"
   retention_in_days   = 30
-  
+
 }
 
 resource "random_string" "random" {
@@ -19,13 +19,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingStorageAccount" 
   target_resource_id         = var.Diagnostics_storage_account_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.LogAnalyticsWorkspace.id
 
-  enabled_log {
-    category = "AuditEvent"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 
 }
 
@@ -35,13 +31,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingLogsStorageAccou
   target_resource_id         = var.logs_storage_account_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.LogAnalyticsWorkspace.id
 
- enabled_log {
-    category = "StorageRead"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 
 }
 
@@ -56,9 +48,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingKeyVault" {
     category = "AuditEvent"
   }
 
-    enabled_metric {
-        category = "AllMetrics"
-    }
+  enabled_metric {
+    category = "AllMetrics"
+  }
 }
 
 // Diagnostic settings for firewall
@@ -80,9 +72,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingFirewall" {
     category = "AzureFirewallDnsProxy"
   }
 
-    enabled_metric {
-        category = "AllMetrics"
-    }
+  enabled_metric {
+    category = "AllMetrics"
+  }
 }
 
 
@@ -97,13 +89,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnets" {
   #   category = "NetworkSecurityGroupEvent"
   # }
 
-  enabled_log {
-    category = "NetworkSecurityGroupRuleCounter"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 }
 
 resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsProduction" {
@@ -115,13 +103,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsProduction"
   #   category = "NetworkSecurityGroupEvent"
   # }
 
-  enabled_log {
-    category = "NetworkSecurityGroupRuleCounter"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 }
 
 resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsNonProduction" {
@@ -133,13 +117,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsNonProducti
   #   category = "NetworkSecurityGroupEvent"
   # }
 
-  enabled_log {
-    category = "NetworkSecurityGroupRuleCounter"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 }
 
 resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsDataPlatform" {
@@ -151,13 +131,9 @@ resource "azurerm_monitor_diagnostic_setting" "DiagnosticSettingVnetsDataPlatfor
   #   category = "NetworkSecurityGroupEvent"
   # }
 
-  enabled_log {
-    category = "NetworkSecurityGroupRuleCounter"
+  enabled_metric {
+    category = "AllMetrics"
   }
-
-    enabled_metric {
-        category = "AllMetrics"
-    }
 }
 
 ///////////// Monitor Alerts 
@@ -173,6 +149,8 @@ resource "azurerm_monitor_action_group" "MonitorActionGroup" {
   }
 }
 
+// VM alerts commented out: depend on module.compute (currently disabled).
+/*
 // Alerts for high cpu usage on virtual machines
 resource "azurerm_monitor_metric_alert" "HighCpuUsageAlert" {
   name                = "high-cpu-usage-alert-${random_string.random.result}"
@@ -207,8 +185,8 @@ resource "azurerm_monitor_activity_log_alert" "FailedLoginAttemptsAlert" {
   resource_group_name = var.security_resource_group_name
   scopes              = [var.vm_id]
   description         = "Alert for failed login attempts on virtual machines"
-  location            = var.location
-  
+  location            = "global"
+
     criteria {
         category = "Administrative"
         operation_name = "Microsoft.Compute/virtualMachines/login/action"
@@ -224,6 +202,7 @@ resource "azurerm_monitor_activity_log_alert" "FailedLoginAttemptsAlert" {
         # }
     }
 }
+*/
 
 
 // Alertts for firewall denied connections
@@ -232,20 +211,20 @@ resource "azurerm_monitor_activity_log_alert" "FirewallDeniedConnectionsAlert" {
   resource_group_name = var.security_resource_group_name
   scopes              = [var.firewall_id]
   description         = "Alert for denied connections on Azure Firewall"
-  location            = var.location
+  location            = "global"
 
-    criteria {
-        category = "Security"
-        operation_name = "Microsoft.Network/azureFirewalls/deny/action"
-        status = "Failed"
-        resource_id = var.firewall_id
+  criteria {
+    category       = "Security"
+    operation_name = "Microsoft.Network/azureFirewalls/deny/action"
+    status         = "Failed"
+    resource_id    = var.firewall_id
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.MonitorActionGroup.id
+
+    webhook_properties = {
+      from = "terraform"
     }
-
-    action {
-        action_group_id = azurerm_monitor_action_group.MonitorActionGroup.id
-
-        webhook_properties = {
-            from = "terraform"
-        }
-    }
+  }
 }
