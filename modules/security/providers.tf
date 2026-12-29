@@ -1,10 +1,10 @@
 terraform {
-    required_providers {
-        azurerm = {
-        source  = "hashicorp/azurerm"
-        version = "4.80.0"
-        }
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "4.80.0"
     }
+  }
 }
 
 # provider "azurerm" {
@@ -12,7 +12,13 @@ terraform {
 # }
 
 provider "azurerm" {
-    alias = "Security"
-    features {}
-    subscription_id = var.security_subscription_id
+  alias = "Security"
+  features {}
+  subscription_id = var.security_subscription_id
+}
+
+provider "azurerm" {
+  alias = "connectivity"
+  features {}
+  subscription_id = var.connectivity_subscription_id
 }
